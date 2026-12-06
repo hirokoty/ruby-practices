@@ -1,28 +1,24 @@
 # frozen_string_literal: true
 
-def display_files(files)
-  column_count = 3
-  rows = (files.length + column_count - 1) / column_count
+COLUMN_COUNT = 3
+COLUMN_SPACING = 2
+
+def print_files(files)
+  row_count = (files.length + COLUMN_COUNT - 1) / COLUMN_COUNT
   max_length = files.map(&:length).max
 
-  rows.times do |row|
-    print_row(files, row, rows, max_length, column_count)
+  row_count.times do |row|
+    COLUMN_COUNT.times do |column|
+      index = column * row_count + row
+      next unless files[index]
+
+      file_name = files[index]
+      file_name = file_name.ljust(max_length + COLUMN_SPACING) if files[index + row_count]
+      print file_name
+    end
     puts
   end
 end
 
-def print_row(files, row, rows, max_length, column_count)
-  column_count.times do |column|
-    index = column * rows + row
-    if files[index]
-      if files[(column + 1) * rows + row]
-        print files[index].ljust(max_length + 2)
-      else
-        print files[index]
-      end
-    end
-  end
-end
-
 files = Dir.glob('*')
-display_files(files)
+print_files(files)
