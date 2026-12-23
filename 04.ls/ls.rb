@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'optparse'
 require 'etc'
 
 COLUMN_COUNT = 3
@@ -91,8 +92,16 @@ def print_long_files(files)
 end
 
 # ファイル一覧の取得・表示
-files = Dir.glob('*')
-if ARGV.include?('-l')
+options = {}
+OptionParser.new do |opts|
+  opts.on('-a') { options[:all] = true }
+  opts.on('-r') { options[:reverse] = true }
+  opts.on('-l') { options[:long] = true }
+end.parse!
+oflag = options[:all] ? File::FNM_DOTMATCH : 0
+files = Dir.glob('*', oflag)
+files.reverse! if options[:reverse]
+if options[:long]
   print_long_files(files)
 else
   print_files(files)
